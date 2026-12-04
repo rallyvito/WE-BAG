@@ -22,6 +22,68 @@
       href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
     />
 
+    <!-- Anime.js v3.2.2 untuk animasi halus & interaktif -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.2/anime.min.js"></script>
+
+    <style>
+      /* Kelas bantu agar elemen yang akan dianimasikan saat scroll tidak berkedip */
+      .reveal-up,
+      .reveal-scale {
+        opacity: 0;
+        will-change: transform, opacity;
+      }
+      /* Transisi spring ultra-halus ala Motion.dev */
+      .motion-spring {
+        transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1),
+          box-shadow 0.5s cubic-bezier(0.16, 1, 0.3, 1),
+          border-color 0.4s ease;
+        will-change: transform;
+      }
+      .motion-spring:active {
+        transform: scale(0.95);
+      }
+      /* Efek kemiringan 3D halus pada kartu & visual hero */
+      .tilt-card {
+        transform-style: preserve-3d;
+        transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1),
+          box-shadow 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+      }
+      /* Animasi shimmer mengkilap pada tombol utama */
+      .btn-shimmer {
+        position: relative;
+        overflow: hidden;
+      }
+      .btn-shimmer::after {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 60%;
+        height: 100%;
+        background: linear-gradient(
+          90deg,
+          transparent,
+          rgba(255, 255, 255, 0.35),
+          transparent
+        );
+        transform: skewX(-20deg);
+        animation: shimmerLoop 3.5s infinite ease-in-out;
+      }
+      @keyframes shimmerLoop {
+        0%, 60% {
+          left: -100%;
+        }
+        100% {
+          left: 160%;
+        }
+      }
+      /* Partikel daun/bunga melayang di hero */
+      .floating-confetti {
+        pointer-events: none;
+        will-change: transform;
+      }
+    </style>
+
     <script>
       tailwind.config = {
         theme: {
@@ -65,8 +127,16 @@
     </script>
   </head>
   <body
-    class="bg-cream-50 text-stone-700 font-sans antialiased selection:bg-softpink-200 selection:text-stone-800"
+    class="bg-cream-50 text-stone-700 font-sans antialiased selection:bg-softpink-200 selection:text-stone-800 overflow-x-hidden"
   >
+    <!-- Scroll Progress Indicator -->
+    <div class="fixed top-0 left-0 right-0 h-1 z-[60] bg-transparent pointer-events-none">
+      <div
+        id="scroll-progress-bar"
+        class="h-full bg-gradient-to-r from-sage-400 via-softpink-400 to-amber-400 w-0 rounded-r-full shadow-sm"
+      ></div>
+    </div>
+
     <!-- ==================== KONFIGURASI DATA BISNIS ==================== -->
     <script>
       const STORE_CONFIG = {
@@ -395,10 +465,10 @@
       class="relative overflow-hidden pt-8 pb-16 md:pt-14 md:pb-24"
     >
       <div
-        class="absolute top-10 left-10 w-64 h-64 bg-sage-200/40 rounded-full blur-3xl -z-10"
+        class="hero-blob-1 absolute top-10 left-10 w-64 h-64 bg-sage-200/40 rounded-full blur-3xl -z-10"
       ></div>
       <div
-        class="absolute bottom-10 right-10 w-72 h-72 bg-softpink-200/40 rounded-full blur-3xl -z-10"
+        class="hero-blob-2 absolute bottom-10 right-10 w-72 h-72 bg-softpink-200/40 rounded-full blur-3xl -z-10"
       ></div>
 
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -408,7 +478,7 @@
           <!-- Konten Teks Hero -->
           <div class="lg:col-span-6 space-y-6 text-center lg:text-left">
             <div
-              class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-sage-100 border border-sage-200 text-sage-600 text-xs font-semibold tracking-wide"
+              class="hero-stagger opacity-0 inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-sage-100 border border-sage-200 text-sage-600 text-xs font-semibold tracking-wide"
             >
               <span
                 class="w-2 h-2 rounded-full bg-sage-500 animate-pulse"
@@ -417,14 +487,14 @@
             </div>
 
             <h1
-              class="font-display font-bold text-4xl sm:text-5xl lg:text-6xl text-stone-800 leading-tight"
+              class="hero-stagger opacity-0 font-display font-bold text-4xl sm:text-5xl lg:text-6xl text-stone-800 leading-tight"
             >
               Old Clothes,<br />
               <span class="text-sage-500">New Purpose.</span>
             </h1>
 
             <p
-              class="text-base sm:text-lg text-stone-600 leading-relaxed max-w-xl mx-auto lg:mx-0"
+              class="hero-stagger opacity-0 text-base sm:text-lg text-stone-600 leading-relaxed max-w-xl mx-auto lg:mx-0"
             >
               <strong class="text-stone-800">WE-BAG</strong> menghadirkan tote
               bag <em>patchwork</em> handmade yang diolah dari pakaian bekas
@@ -434,18 +504,18 @@
 
             <!-- Tombol CTA -->
             <div
-              class="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3.5 pt-2"
+              class="hero-stagger opacity-0 flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3.5 pt-2"
             >
               <a
                 href="#products"
-                class="w-full sm:w-auto px-7 py-3.5 rounded-full bg-sage-500 hover:bg-sage-600 text-white font-semibold text-sm shadow-md shadow-sage-500/20 hover:-translate-y-0.5 transition-all flex items-center justify-center gap-2"
+                class="btn-shimmer motion-spring w-full sm:w-auto px-7 py-3.5 rounded-full bg-sage-500 hover:bg-sage-600 text-white font-semibold text-sm shadow-lg shadow-sage-500/25 hover:-translate-y-1 flex items-center justify-center gap-2"
               >
                 <i class="fa-solid fa-bag-shopping"></i>
                 Belanja Sekarang
               </a>
               <a
                 href="#about"
-                class="w-full sm:w-auto px-7 py-3.5 rounded-full bg-white hover:bg-beige-100 text-stone-700 border border-beige-200 font-semibold text-sm transition-all flex items-center justify-center gap-2"
+                class="motion-spring w-full sm:w-auto px-7 py-3.5 rounded-full bg-white hover:bg-beige-100 text-stone-700 border border-beige-200 font-semibold text-sm hover:-translate-y-1 flex items-center justify-center gap-2"
               >
                 Pelajari Lebih Lanjut
                 <i class="fa-solid fa-arrow-down text-sage-500"></i>
@@ -454,7 +524,7 @@
 
             <!-- Highlight Keunggulan Singkat -->
             <div
-              class="grid grid-cols-3 gap-3 pt-4 border-t border-beige-200/80 max-w-lg mx-auto lg:mx-0"
+              class="hero-stagger opacity-0 grid grid-cols-3 gap-3 pt-4 border-t border-beige-200/80 max-w-lg mx-auto lg:mx-0"
             >
               <div>
                 <p class="font-display font-bold text-xl text-sage-600">
@@ -478,12 +548,19 @@
           </div>
 
           <!-- Visual Produk Utama -->
-          <div class="lg:col-span-6">
+          <div class="lg:col-span-6 hero-visual opacity-0" style="perspective: 1000px;">
             <div
-              class="relative bg-gradient-to-br from-cream-100 via-beige-100 to-softpink-50 p-6 sm:p-10 rounded-[2.5rem] border border-beige-200 shadow-sm"
+              id="hero-card-3d"
+              class="tilt-card relative bg-gradient-to-br from-cream-100 via-beige-100 to-softpink-50 p-6 sm:p-10 rounded-[2.5rem] border border-beige-200 shadow-lg"
             >
+              <!-- Dekorasi Partikel Melayang di Sekitar Tas -->
+              <span class="floating-confetti absolute top-8 left-8 text-xl opacity-80">🌸</span>
+              <span class="floating-confetti absolute bottom-24 left-6 text-lg opacity-80">🌿</span>
+              <span class="floating-confetti absolute top-24 right-8 text-lg opacity-80">✨</span>
+
               <div
-                class="absolute -top-4 right-6 bg-white px-4 py-2 rounded-2xl shadow-md border border-sage-100 flex items-center gap-2"
+                id="hero-badge-float"
+                class="absolute -top-4 right-6 bg-white px-4 py-2 rounded-2xl shadow-lg border border-sage-100 flex items-center gap-2 z-10"
               >
                 <span class="text-lg">🌿</span>
                 <div class="text-left">
@@ -496,14 +573,15 @@
                 </div>
               </div>
 
-              <!-- Ilustrasi SVG Tote Bag Patchwork -->
-              <div class="w-full max-w-sm mx-auto drop-shadow-xl">
+              <!-- Ilustrasi SVG Tote Bag Patchwork dengan Animasi Jahitan -->
+              <div id="hero-bag-float" class="w-full max-w-sm mx-auto drop-shadow-2xl">
                 <svg
                   viewBox="0 0 400 420"
                   class="w-full h-auto"
                   xmlns="http://www.w3.org/2000/svg"
                 >
                   <path
+                    class="bag-handle"
                     d="M135 135 C135 45, 265 45, 265 135"
                     fill="none"
                     stroke="#e8dcc5"
@@ -511,6 +589,7 @@
                     stroke-linecap="round"
                   />
                   <path
+                    class="bag-handle"
                     d="M145 135 C145 58, 255 58, 255 135"
                     fill="none"
                     stroke="#f5efe2"
@@ -546,6 +625,7 @@
                   </defs>
                   <g clip-path="url(#bagClip)">
                     <rect
+                      class="patch-piece"
                       x="75"
                       y="130"
                       width="80"
@@ -553,6 +633,7 @@
                       fill="#9fbba0"
                     />
                     <rect
+                      class="patch-piece"
                       x="155"
                       y="130"
                       width="90"
@@ -560,6 +641,7 @@
                       fill="#f7f1e3"
                     />
                     <rect
+                      class="patch-piece"
                       x="245"
                       y="130"
                       width="80"
@@ -567,6 +649,7 @@
                       fill="#f6d1d8"
                     />
                     <rect
+                      class="patch-piece"
                       x="75"
                       y="225"
                       width="125"
@@ -574,6 +657,7 @@
                       fill="#eeaeb9"
                     />
                     <rect
+                      class="patch-piece"
                       x="200"
                       y="240"
                       width="125"
@@ -581,6 +665,7 @@
                       fill="#a5c4d4"
                     />
                     <rect
+                      class="patch-piece"
                       x="75"
                       y="320"
                       width="115"
@@ -588,6 +673,7 @@
                       fill="#769a78"
                     />
                     <rect
+                      class="patch-piece"
                       x="190"
                       y="320"
                       width="135"
@@ -595,61 +681,68 @@
                       fill="#d8e2dc"
                     />
                     <line
+                      class="stitch-line"
                       x1="155"
                       y1="130"
                       x2="155"
                       y2="225"
                       stroke="#ffffff"
-                      stroke-width="2"
-                      stroke-dasharray="4 3"
+                      stroke-width="2.5"
+                      stroke-dasharray="5 4"
                     />
                     <line
+                      class="stitch-line"
                       x1="245"
                       y1="130"
                       x2="245"
                       y2="240"
                       stroke="#ffffff"
-                      stroke-width="2"
-                      stroke-dasharray="4 3"
+                      stroke-width="2.5"
+                      stroke-dasharray="5 4"
                     />
                     <line
+                      class="stitch-line"
                       x1="75"
                       y1="225"
                       x2="245"
                       y2="225"
                       stroke="#ffffff"
-                      stroke-width="2"
-                      stroke-dasharray="4 3"
+                      stroke-width="2.5"
+                      stroke-dasharray="5 4"
                     />
                     <line
+                      class="stitch-line"
                       x1="200"
                       y1="225"
                       x2="200"
                       y2="320"
                       stroke="#ffffff"
-                      stroke-width="2"
-                      stroke-dasharray="4 3"
+                      stroke-width="2.5"
+                      stroke-dasharray="5 4"
                     />
                     <line
+                      class="stitch-line"
                       x1="75"
                       y1="320"
                       x2="325"
                       y2="320"
                       stroke="#ffffff"
-                      stroke-width="2"
-                      stroke-dasharray="4 3"
+                      stroke-width="2.5"
+                      stroke-dasharray="5 4"
                     />
                     <line
+                      class="stitch-line"
                       x1="190"
                       y1="320"
                       x2="190"
                       y2="385"
                       stroke="#ffffff"
-                      stroke-width="2"
-                      stroke-dasharray="4 3"
+                      stroke-width="2.5"
+                      stroke-dasharray="5 4"
                     />
                   </g>
                   <rect
+                    class="patch-piece"
                     x="145"
                     y="235"
                     width="110"
@@ -660,6 +753,7 @@
                     stroke-width="1.5"
                   />
                   <rect
+                    class="stitch-line"
                     x="150"
                     y="240"
                     width="100"
@@ -667,8 +761,8 @@
                     rx="12"
                     fill="none"
                     stroke="#ffffff"
-                    stroke-width="1.5"
-                    stroke-dasharray="3 3"
+                    stroke-width="2"
+                    stroke-dasharray="4 3"
                   />
                   <rect
                     x="188"
@@ -742,7 +836,7 @@
     </section>
 
     <!-- ==================== BANNER PROMO: BRING OLD CLOTHES ==================== -->
-    <section class="py-6 px-4 sm:px-6 lg:px-8">
+    <section class="py-6 px-4 sm:px-6 lg:px-8 reveal-up">
       <div class="max-w-7xl mx-auto">
         <div
           class="bg-gradient-to-r from-sage-500 via-sage-400 to-teal-600 rounded-3xl p-6 sm:p-8 text-white shadow-lg flex flex-col md:flex-row items-center justify-between gap-6"
@@ -771,7 +865,7 @@
           </div>
           <button
             onclick="openCustomModal()"
-            class="w-full md:w-auto px-6 py-3 rounded-full bg-cream-50 text-sage-600 hover:bg-white font-bold text-sm shadow-sm transition-all shrink-0"
+            class="motion-spring w-full md:w-auto px-6 py-3 rounded-full bg-cream-50 text-sage-600 hover:bg-white font-bold text-sm shadow-sm shrink-0"
           >
             Tukar & Custom Sekarang
           </button>
@@ -783,7 +877,7 @@
     <section id="about" class="py-16 md:py-24">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-          <div class="lg:col-span-5 space-y-5">
+          <div class="lg:col-span-5 space-y-5 reveal-up">
             <div
               class="bg-softpink-50 border border-softpink-200 rounded-3xl p-6 sm:p-8"
             >
@@ -845,7 +939,7 @@
             </div>
           </div>
 
-          <div class="lg:col-span-7 space-y-6">
+          <div class="lg:col-span-7 space-y-6 reveal-up">
             <div>
               <span
                 class="text-xs font-bold uppercase tracking-wider text-sage-600"
@@ -959,7 +1053,7 @@
       class="py-16 md:py-24 bg-cream-100/70 border-y border-beige-200/70"
     >
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="text-center max-w-2xl mx-auto mb-10">
+        <div class="text-center max-w-2xl mx-auto mb-10 reveal-up">
           <span class="text-xs font-bold uppercase tracking-wider text-sage-600"
             >Koleksi Kami</span
           >
@@ -1041,7 +1135,7 @@
     <!-- ==================== 6. PROSES PEMBUATAN ==================== -->
     <section id="process" class="py-16 md:py-24">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="text-center max-w-2xl mx-auto mb-12">
+        <div class="text-center max-w-2xl mx-auto mb-12 reveal-up">
           <span class="text-xs font-bold uppercase tracking-wider text-sage-600"
             >Behind The Seams</span
           >
@@ -1069,7 +1163,7 @@
       class="py-16 md:py-24 bg-sage-50 border-y border-sage-200/60"
     >
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="text-center max-w-2xl mx-auto mb-12">
+        <div class="text-center max-w-2xl mx-auto mb-12 reveal-up">
           <span class="text-xs font-bold uppercase tracking-wider text-sage-600"
             >Value Proposition</span
           >
@@ -1087,7 +1181,7 @@
 
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-5">
           <div
-            class="bg-white p-6 rounded-3xl border border-sage-200/70 shadow-sm hover:-translate-y-1 transition-transform"
+            class="why-card reveal-up motion-spring bg-white p-6 rounded-3xl border border-sage-200/70 shadow-sm hover:-translate-y-1.5"
           >
             <div
               class="w-12 h-12 rounded-2xl bg-sage-100 text-sage-600 flex items-center justify-center mb-4"
@@ -1104,7 +1198,7 @@
           </div>
 
           <div
-            class="bg-white p-6 rounded-3xl border border-softpink-200/70 shadow-sm hover:-translate-y-1 transition-transform"
+            class="why-card reveal-up motion-spring bg-white p-6 rounded-3xl border border-softpink-200/70 shadow-sm hover:-translate-y-1.5"
           >
             <div
               class="w-12 h-12 rounded-2xl bg-softpink-100 text-softpink-400 flex items-center justify-center mb-4"
@@ -1121,7 +1215,7 @@
           </div>
 
           <div
-            class="bg-white p-6 rounded-3xl border border-beige-200 shadow-sm hover:-translate-y-1 transition-transform"
+            class="why-card reveal-up motion-spring bg-white p-6 rounded-3xl border border-beige-200 shadow-sm hover:-translate-y-1.5"
           >
             <div
               class="w-12 h-12 rounded-2xl bg-cream-200 text-amber-700 flex items-center justify-center mb-4"
@@ -1138,7 +1232,7 @@
           </div>
 
           <div
-            class="bg-white p-6 rounded-3xl border border-blue-100 shadow-sm hover:-translate-y-1 transition-transform"
+            class="why-card reveal-up motion-spring bg-white p-6 rounded-3xl border border-blue-100 shadow-sm hover:-translate-y-1.5"
           >
             <div
               class="w-12 h-12 rounded-2xl bg-blue-50 text-blue-500 flex items-center justify-center mb-4"
@@ -1155,7 +1249,7 @@
           </div>
 
           <div
-            class="bg-white p-6 rounded-3xl border border-purple-100 shadow-sm hover:-translate-y-1 transition-transform sm:col-span-2 lg:col-span-1"
+            class="why-card reveal-up motion-spring bg-white p-6 rounded-3xl border border-purple-100 shadow-sm hover:-translate-y-1.5 sm:col-span-2 lg:col-span-1"
           >
             <div
               class="w-12 h-12 rounded-2xl bg-purple-50 text-purple-500 flex items-center justify-center mb-4"
@@ -1178,7 +1272,7 @@
     <section id="reviews" class="py-16 md:py-24">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div
-          class="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-4"
+          class="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-4 reveal-up"
         >
           <div>
             <span
@@ -1302,7 +1396,7 @@
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-10">
           <!-- Info Kontak Bisnis -->
-          <div class="lg:col-span-5 space-y-6">
+          <div class="lg:col-span-5 space-y-6 reveal-up">
             <div>
               <span
                 class="text-xs font-bold uppercase tracking-wider text-sage-600"
@@ -1330,9 +1424,7 @@
                   <i class="fa-brands fa-whatsapp text-xl"></i>
                 </div>
                 <div>
-                  <p class="text-xs text-stone-500">
-                    WhatsApp & Telepon Bisnis
-                  </p>
+                  <p class="text-xs text-stone-500">WhatsApp & Telepon Bisnis</p>
                   <p class="font-bold text-sm text-stone-800" id="display-wa">
                     +62 896-7602-4816
                   </p>
@@ -1389,7 +1481,7 @@
           </div>
 
           <!-- Formulir Pesan Pelanggan -->
-          <div class="lg:col-span-7">
+          <div class="lg:col-span-7 reveal-up">
             <div
               class="bg-white p-6 sm:p-8 rounded-3xl border border-beige-200 shadow-sm"
             >
@@ -1577,8 +1669,9 @@
 
     <!-- ==================== TOMBOL WHATSAPP MENGAMBANG ==================== -->
     <button
+      id="floating-wa-btn"
       onclick="chatDirectWhatsApp()"
-      class="fixed bottom-5 right-5 z-40 w-14 h-14 rounded-full bg-green-500 hover:bg-green-600 text-white shadow-lg shadow-green-500/30 flex items-center justify-center hover:scale-105 transition-all"
+      class="motion-spring fixed bottom-5 right-5 z-40 w-14 h-14 rounded-full bg-green-500 hover:bg-green-600 text-white shadow-lg shadow-green-500/30 flex items-center justify-center hover:scale-105"
       aria-label="Chat WhatsApp"
     >
       <i class="fa-brands fa-whatsapp text-3xl"></i>
@@ -1590,6 +1683,7 @@
       class="fixed inset-0 z-50 hidden bg-stone-900/50 backdrop-blur-sm flex items-center justify-center p-4"
     >
       <div
+        id="product-modal-box"
         class="bg-white rounded-3xl max-w-2xl w-full max-h-[90vh] overflow-y-auto p-6 sm:p-8 relative shadow-2xl border border-beige-200"
       >
         <button
@@ -1608,6 +1702,7 @@
       class="fixed inset-0 z-50 hidden bg-stone-900/50 backdrop-blur-sm flex items-center justify-center p-4"
     >
       <div
+        id="custom-modal-box"
         class="bg-white rounded-3xl max-w-lg w-full max-h-[90vh] overflow-y-auto p-6 sm:p-8 relative shadow-2xl border border-beige-200"
       >
         <button
@@ -1707,9 +1802,9 @@
       <div
         onclick="toggleCart()"
         class="absolute inset-0 bg-stone-900/50 backdrop-blur-sm"
-      ></div>
-
+      <!-- Panel Kanan -->
       <div
+        id="cart-panel"
         class="absolute right-0 top-0 bottom-0 w-full max-w-md bg-cream-50 shadow-2xl flex flex-col border-l border-beige-200"
       >
         <div
@@ -1982,12 +2077,14 @@
         grid.innerHTML = filtered
           .map(
             (product) => `
-                <div class="bg-white rounded-3xl border border-beige-200 overflow-hidden shadow-sm hover:shadow-md transition-all flex flex-col group">
-                    <div onclick="openProductModal('${product.id}')" class="relative bg-cream-100 p-5 cursor-pointer group-hover:bg-sage-50/60 transition-colors">
-                        ${product.badge ? `<span class="absolute top-3.5 left-3.5 px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider ${product.badge === "Terlaris" ? "bg-sage-500 text-white" : product.badge === "Promo" ? "bg-softpink-400 text-white" : "bg-white text-stone-700 border border-beige-200"}">${product.badge}</span>` : ""}
-                        ${getProductSVG(product.svgTheme)}
+                <div class="product-card tilt-card motion-spring bg-white rounded-3xl border border-beige-200 overflow-hidden shadow-sm hover:shadow-xl hover:border-sage-300 flex flex-col group">
+                    <div onclick="openProductModal('${product.id}')" class="relative bg-cream-100 p-5 cursor-pointer group-hover:bg-sage-50/80 transition-colors overflow-hidden">
+                        ${product.badge ? `<span class="absolute top-3.5 left-3.5 z-10 px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider shadow-sm ${product.badge === "Terlaris" ? "bg-sage-500 text-white" : product.badge === "Promo" ? "bg-softpink-400 text-white" : "bg-white text-stone-700 border border-beige-200"}">${product.badge}</span>` : ""}
+                        <div class="transform group-hover:scale-110 group-hover:-rotate-2 transition-transform duration-500 ease-out">
+                          ${getProductSVG(product.svgTheme)}
+                        </div>
                         <div class="text-center mt-1">
-                            <span class="text-[11px] font-medium text-sage-600 opacity-0 group-hover:opacity-100 transition-opacity">Klik untuk detail produk &rarr;</span>
+                            <span class="text-[11px] font-semibold text-sage-600 opacity-0 translate-y-2 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-300 inline-block">Klik untuk detail produk &rarr;</span>
                         </div>
                     </div>
 
@@ -2009,7 +2106,7 @@
                                 ${product.originalPrice ? `<span class="text-[11px] text-stone-400 line-through block">${formatRupiah(product.originalPrice)}</span>` : ""}
                                 <span class="font-display font-bold text-lg text-sage-600">${formatRupiah(product.price)}</span>
                             </div>
-                            <button onclick="addToCart('${product.id}')" class="px-4 py-2.5 rounded-full bg-sage-500 hover:bg-sage-600 text-white text-xs font-semibold flex items-center gap-1.5 shadow-sm transition-all active:scale-95">
+                            <button onclick="addToCart('${product.id}', event)" class="btn-shimmer motion-spring px-4 py-2.5 rounded-full bg-sage-500 hover:bg-sage-600 text-white text-xs font-semibold flex items-center gap-1.5 shadow-sm hover:shadow-md">
                                 <i class="fa-solid fa-plus text-[11px]"></i>
                                 Keranjang
                             </button>
@@ -2019,6 +2116,20 @@
             `,
           )
           .join("");
+
+        // Animasi masuk kartu produk dengan efek spring mencolok
+        if (typeof anime !== "undefined") {
+          anime({
+            targets: ".product-card",
+            opacity: [0, 1],
+            translateY: [35, 0],
+            scale: [0.92, 1],
+            delay: anime.stagger(90),
+            duration: 850,
+            easing: "spring(1, 75, 12, 0)",
+          });
+        }
+        attach3DTiltEffect();
       }
 
       function filterProducts(category, clickedBtn) {
@@ -2029,7 +2140,7 @@
             "bg-white",
             "text-stone-600",
             "border",
-            "border-beige-200",
+            "border-beige-200"
           );
         });
         if (clickedBtn) {
@@ -2037,7 +2148,7 @@
             "bg-white",
             "text-stone-600",
             "border",
-            "border-beige-200",
+            "border-beige-200"
           );
           clickedBtn.classList.add("bg-sage-500", "text-white");
         }
@@ -2052,7 +2163,7 @@
         const grid = document.getElementById("process-grid");
         grid.innerHTML = PRODUCTION_STEPS.map(
           (step) => `
-                <div class="bg-white p-6 rounded-3xl border border-beige-200 shadow-sm hover:border-sage-300 transition-all relative">
+                <div class="process-card reveal-up motion-spring bg-white p-6 rounded-3xl border border-beige-200 shadow-sm hover:border-sage-300 hover:-translate-y-1 relative">
                     <div class="flex items-center justify-between mb-4">
                         <span class="w-9 h-9 rounded-full ${step.color} border font-display font-bold text-xs flex items-center justify-center">${step.num}</span>
                         <i class="${step.icon} text-lg text-stone-400"></i>
@@ -2070,7 +2181,7 @@
         list.innerHTML = reviews
           .map(
             (rev) => `
-                <div class="bg-white p-6 rounded-3xl border border-beige-200 shadow-sm flex flex-col justify-between space-y-4">
+                <div class="review-card reveal-up bg-white p-6 rounded-3xl border border-beige-200 shadow-sm flex flex-col justify-between space-y-4">
                     <div>
                         <div class="flex items-center justify-between mb-2">
                             <span class="text-amber-400 text-sm">${"⭐".repeat(rev.rating)}</span>
@@ -2150,14 +2261,49 @@
             `;
 
         document.getElementById("product-modal").classList.remove("hidden");
+        if (typeof anime !== "undefined") {
+          anime({
+            targets: "#product-modal-box",
+            opacity: [0, 1],
+            scale: [0.92, 1],
+            translateY: [16, 0],
+            duration: 380,
+            easing: "easeOutBack",
+          });
+        }
       }
 
       function closeProductModal() {
         document.getElementById("product-modal").classList.add("hidden");
       }
 
+      function addToCartFromModal(productId) {
+        const product = PRODUCTS_DATA.find((p) => p.id === productId);
+        const modalSelect = document.getElementById(`modal-var-${productId}`);
+        const variation = modalSelect ? modalSelect.value : product.variations[0];
+
+        addItemToCartState({
+          id: product.id,
+          name: product.name,
+          price: product.price,
+          variation: variation,
+          qty: 1,
+        });
+        closeProductModal();
+      }
+
       function openCustomModal() {
         document.getElementById("custom-modal").classList.remove("hidden");
+        if (typeof anime !== "undefined") {
+          anime({
+            targets: "#custom-modal-box",
+            opacity: [0, 1],
+            scale: [0.92, 1],
+            translateY: [16, 0],
+            duration: 380,
+            easing: "easeOutBack",
+          });
+        }
       }
 
       function closeCustomModal() {
@@ -2168,28 +2314,34 @@
         e.preventDefault();
         const palette = document.getElementById("custom-palette").value;
         const detail = document.getElementById("custom-detail").value;
-        const note = document.getElementById("custom-note").value;
-        const variation = `${palette} | ${detail}${note ? " (" + note + ")" : ""}`;
+        const note = document.getElementById("custom-note").value.trim();
+
+        const fullVariation = `${palette} | ${detail}${note ? ` (Catatan: ${note})` : ""}`;
 
         addItemToCartState({
-          id: "custom-" + Date.now(),
+          id: "wb-custom-" + Date.now(),
           name: "WE-BAG Custom Design",
           price: 38000,
-          variation: variation,
+          variation: fullVariation,
           qty: 1,
         });
 
+        e.target.reset();
         closeCustomModal();
         toggleCart();
       }
 
-      function addToCart(productId) {
+      function addToCart(productId, event) {
         const product = PRODUCTS_DATA.find((p) => p.id === productId);
         const variationSelect = document.getElementById(`var-${productId}`);
         const variation = variationSelect
           ? variationSelect.value
           : product.variations[0];
 
+        if (event && event.currentTarget) {
+          flyToCartAnimation(event.currentTarget);
+        }
+
         addItemToCartState({
           id: product.id,
           name: product.name,
@@ -2199,21 +2351,217 @@
         });
       }
 
-      function addToCartFromModal(productId) {
-        const product = PRODUCTS_DATA.find((p) => p.id === productId);
-        const variation = document.getElementById(
-          `modal-var-${productId}`,
-        ).value;
+      // Animasi ikon tas melesat melengkung menuju ikon keranjang atas
+      function flyToCartAnimation(sourceEl) {
+        if (typeof anime === "undefined") return;
+        const cartBtn = document.getElementById("cart-badge");
+        if (!cartBtn) return;
 
-        addItemToCartState({
-          id: product.id,
-          name: product.name,
-          price: product.price,
-          variation: variation,
-          qty: 1,
+        const srcRect = sourceEl.getBoundingClientRect();
+        const destRect = cartBtn.getBoundingClientRect();
+
+        const flyer = document.createElement("div");
+        flyer.innerHTML = '<i class="fa-solid fa-bag-shopping text-base"></i>';
+        flyer.className =
+          "fixed z-[70] w-11 h-11 rounded-full bg-sage-500 text-white flex items-center justify-center shadow-2xl border-2 border-white pointer-events-none";
+        flyer.style.left = `${srcRect.left + srcRect.width / 2 - 22}px`;
+        flyer.style.top = `${srcRect.top + srcRect.height / 2 - 22}px`;
+        document.body.appendChild(flyer);
+
+        const deltaX = destRect.left - srcRect.left;
+        const deltaY = destRect.top - srcRect.top;
+
+        anime({
+          targets: flyer,
+          translateX: {
+            value: deltaX,
+            duration: 1350,
+            easing: "easeInOutCubic",
+          },
+          translateY: [
+            { value: Math.min(deltaY - 90, -80), duration: 550, easing: "easeOutQuad" },
+            { value: deltaY, duration: 800, easing: "easeInCubic" },
+          ],
+          scale: [1, 1.5, 0.45],
+          rotate: 360,
+          opacity: [
+            { value: 1, duration: 1100 },
+            { value: 0, duration: 250 },
+          ],
+          complete: () => flyer.remove(),
         });
-        closeProductModal();
-        toggleCart();
+      }
+      // Efek 3D Tilt halus saat kursor bergerak di atas kartu produk & visual hero
+      function attach3DTiltEffect() {
+        document.querySelectorAll(".tilt-card").forEach((card) => {
+          card.onmousemove = (e) => {
+            const rect = card.getBoundingClientRect();
+            const x = (e.clientX - rect.left) / rect.width - 0.5;
+            const y = (e.clientY - rect.top) / rect.height - 0.5;
+            card.style.transform = `perspective(900px) rotateY(${x * 9}deg) rotateX(${-y * 9}deg) translateY(-6px)`;
+          };
+          card.onmouseleave = () => {
+            card.style.transform = "";
+          };
+        });
+      }
+
+      // Inisialisasi Anime.js untuk Hero, Jahitan SVG, Floating Elements, dan Scroll Reveal
+      function initAnimations() {
+        if (typeof anime === "undefined") return;
+
+        // Progress Bar saat halaman di-scroll
+        window.addEventListener("scroll", () => {
+          const scrollTop = window.scrollY;
+          const docHeight =
+            document.documentElement.scrollHeight - window.innerHeight;
+          const progress = docHeight > 0 ? (scrollTop / docHeight) * 100 : 0;
+          const bar = document.getElementById("scroll-progress-bar");
+          if (bar) bar.style.width = `${progress}%`;
+        });
+
+        // 1. Timeline Utama Hero (Mencolok & Ultra-Smooth)
+        const heroTl = anime.timeline({
+          easing: "easeOutExpo",
+        });
+
+        heroTl
+          .add({
+            targets: ".hero-stagger",
+            opacity: [0, 1],
+            translateY: [40, 0],
+            scale: [0.96, 1],
+            delay: anime.stagger(120),
+            duration: 950,
+          })
+          .add(
+            {
+              targets: ".hero-visual",
+              opacity: [0, 1],
+              scale: [0.85, 1],
+              rotate: [-3, 0],
+              duration: 1100,
+              easing: "spring(1, 80, 12, 0)",
+            },
+            "-=750"
+          )
+          .add(
+            {
+              targets: ".patch-piece",
+              scale: [0.85, 1],
+              opacity: [0, 1],
+              delay: anime.stagger(65),
+              duration: 650,
+              easing: "easeOutBack",
+            },
+            "-=850"
+          )
+          .add(
+            {
+              targets: ".stitch-line",
+              strokeDashoffset: [anime.setDashoffset, 0],
+              duration: 1200,
+              delay: anime.stagger(80),
+              easing: "easeInOutSine",
+            },
+            "-=650"
+          );
+
+        // 2. Animasi Melayang Organik pada Tas Utama & Partikel
+        anime({
+          targets: "#hero-bag-float",
+          translateY: [-12, 12],
+          rotate: [-2, 2],
+          duration: 3400,
+          direction: "alternate",
+          loop: true,
+          easing: "easeInOutSine",
+        });
+
+        anime({
+          targets: "#hero-badge-float",
+          translateY: [-7, 7],
+          rotate: [1, -1],
+          duration: 2500,
+          direction: "alternate",
+          loop: true,
+          easing: "easeInOutSine",
+        });
+
+        anime({
+          targets: ".floating-confetti",
+          translateY: [-10, 10],
+          translateX: [-6, 6],
+          rotate: [-15, 15],
+          scale: [0.9, 1.15],
+          delay: anime.stagger(400),
+          duration: 2800,
+          direction: "alternate",
+          loop: true,
+          easing: "easeInOutSine",
+        });
+
+        // 3. Animasi Latar Pastel (Blobs)
+        anime({
+          targets: ".hero-blob-1",
+          translateX: [-25, 35],
+          translateY: [-20, 25],
+          scale: [0.95, 1.15],
+          duration: 5500,
+          direction: "alternate",
+          loop: true,
+          easing: "easeInOutSine",
+        });
+
+        anime({
+          targets: ".hero-blob-2",
+          translateX: [25, -35],
+          translateY: [20, -25],
+          scale: [1.1, 0.9],
+          duration: 6000,
+          direction: "alternate",
+          loop: true,
+          easing: "easeInOutSine",
+        });
+
+        // 4. Denyut Lembut pada Tombol WhatsApp Mengambang
+        anime({
+          targets: "#floating-wa-btn",
+          scale: [1, 1.09],
+          duration: 1600,
+          direction: "alternate",
+          loop: true,
+          easing: "easeInOutQuad",
+        });
+
+        // 5. Scroll Reveal Berbasis Gelombang Spring
+        const observer = new IntersectionObserver(
+          (entries) => {
+            const visibleTargets = entries
+              .filter((e) => e.isIntersecting)
+              .map((e) => e.target);
+
+            if (visibleTargets.length > 0) {
+              anime({
+                targets: visibleTargets,
+                opacity: [0, 1],
+                translateY: [42, 0],
+                scale: [0.94, 1],
+                delay: anime.stagger(95),
+                duration: 900,
+                easing: "spring(1, 80, 13, 0)",
+              });
+              visibleTargets.forEach((el) => observer.unobserve(el));
+            }
+          },
+          { threshold: 0.1 }
+        );
+
+        document.querySelectorAll(".reveal-up").forEach((el) => {
+          observer.observe(el);
+        });
+
+        attach3DTiltEffect();
       }
 
       function addItemToCartState(newItem) {
@@ -2227,6 +2575,15 @@
           cart.push(newItem);
         }
         updateCartUI();
+        // Efek pop spring pada badge keranjang
+        if (typeof anime !== "undefined") {
+          anime({
+            targets: "#cart-badge",
+            scale: [1, 1.45, 1],
+            duration: 450,
+            easing: "easeOutElastic(1, .5)",
+          });
+        }
         showToast(`"${newItem.name}" ditambahkan ke keranjang!`);
       }
 
@@ -2312,13 +2669,13 @@
                         </button>
                     </div>
                 </div>
-            `,
+            `
           )
           .join("");
 
         const subtotal = cart.reduce(
           (sum, item) => sum + item.price * item.qty,
-          0,
+          0
         );
         const discount = discountApplied ? STORE_CONFIG.promoDiscount : 0;
         const total = Math.max(0, subtotal - discount);
@@ -2337,7 +2694,20 @@
 
       function toggleCart() {
         const drawer = document.getElementById("cart-drawer");
-        drawer.classList.toggle("hidden");
+        const isHidden = drawer.classList.contains("hidden");
+        if (isHidden) {
+          drawer.classList.remove("hidden");
+          if (typeof anime !== "undefined") {
+            anime({
+              targets: "#cart-panel",
+              translateX: ["100%", "0%"],
+              duration: 400,
+              easing: "easeOutQuart",
+            });
+          }
+        } else {
+          drawer.classList.add("hidden");
+        }
       }
 
       function toggleMobileMenu() {
@@ -2353,14 +2723,14 @@
         if (!name || !phone || !address) {
           showToast(
             "Mohon lengkapi Nama, Nomor WA, dan Alamat terlebih dahulu!",
-            true,
+            true
           );
           return;
         }
 
         const subtotal = cart.reduce(
           (sum, item) => sum + item.price * item.qty,
-          0,
+          0
         );
         const discount = discountApplied ? STORE_CONFIG.promoDiscount : 0;
         const total = Math.max(0, subtotal - discount);
@@ -2368,7 +2738,7 @@
         let itemsText = cart
           .map(
             (item, i) =>
-              `${i + 1}. *${item.name}*\n   - Variasi: ${item.variation}\n   - Jumlah: ${item.qty} pcs (${formatRupiah(item.price * item.qty)})`,
+              `${i + 1}. *${item.name}*\n   - Variasi: ${item.variation}\n   - Jumlah: ${item.qty} pcs (${formatRupiah(item.price * item.qty)})`
           )
           .join("\n");
 
@@ -2401,7 +2771,7 @@
         const text = `Halo *WE-BAG*,\nSaya *${name}* (${phone})\nTopik: *${topic}*\n\nPesan:\n${msg}`;
         window.open(
           `https://wa.me/${STORE_CONFIG.whatsappNumber}?text=${encodeURIComponent(text)}`,
-          "_blank",
+          "_blank"
         );
       }
 
@@ -2410,19 +2780,30 @@
           "Halo Admin WE-BAG! Saya tertarik dengan koleksi tote bag patchwork-nya. Boleh tanya-tanya?";
         window.open(
           `https://wa.me/${STORE_CONFIG.whatsappNumber}?text=${encodeURIComponent(text)}`,
-          "_blank",
+          "_blank"
         );
       }
 
       function showToast(message, isError = false) {
         const container = document.getElementById("toast-container");
         const toast = document.createElement("div");
-        toast.className = `px-4 py-3 rounded-2xl shadow-lg text-xs font-semibold flex items-center gap-2 transition-all transform translate-y-0 ${isError ? "bg-red-500 text-white" : "bg-stone-800 text-white"}`;
+        toast.className = `px-4 py-3 rounded-2xl shadow-lg text-xs font-semibold flex items-center gap-2 ${isError ? "bg-red-500 text-white" : "bg-stone-800 text-white"}`;
         toast.innerHTML = `<i class="${isError ? "fa-solid fa-circle-exclamation" : "fa-solid fa-circle-check"}"></i><span>${message}</span>`;
         container.appendChild(toast);
 
+        if (typeof anime !== "undefined") {
+          anime({
+            targets: toast,
+            opacity: [0, 1],
+            translateX: [30, 0],
+            duration: 350,
+            easing: "easeOutBack",
+          });
+        }
+
         setTimeout(() => {
-          toast.classList.add("opacity-0");
+          toast.style.transition = "opacity 0.3s ease";
+          toast.style.opacity = "0";
           setTimeout(() => toast.remove(), 300);
         }, 3000);
       }
@@ -2438,6 +2819,7 @@
         renderProcess();
         renderReviews();
         updateCartUI();
+        initAnimations();
         setInterval(nextPromoSlide, 4500);
       });
     </script>
